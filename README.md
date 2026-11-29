@@ -47,13 +47,13 @@ Parse a `Content-Type` header. This will return an object with the following pro
 - `type`: The media type. Example: `'image/svg+xml'`.
 - `parameters`: An object of the parameters in the media type (parameter name is always lower case). Example: `{charset: 'utf-8'}`.
 
-The parser is lenient and does not error. You should validate `type` and `parameters` before trusting them.
+The parser is lenient and does not error on the header (only on a bad `start`). You should validate `type` and `parameters` before trusting them.
 
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
 - `comma` (default: `false`): Set to `true` to stop on a comma. This can be used to parse the media range in an `Accept` header.
-- `start` (default: `0`): Set index to start parsing from.
+- `start` (default: `0`): Set index to start parsing from. It must be a whole number from `0`, or `parse` throws a `TypeError`. A start past the end of the header gives an empty `type`.
 
 ### contentType.format(obj)
 

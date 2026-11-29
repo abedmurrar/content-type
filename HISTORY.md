@@ -9,6 +9,10 @@
 - No `any`: the null-prototype `parameters` constructor is typed as building
   a `Record<string, string>`
 - Requires Node.js 22 or newer
+- `parse` throws a TypeError when `options.start` isn't a whole number from
+  0 (`undefined` and `null` still mean 0). 2.1.0 never returned on
+  `-Infinity`, and gave wrong results for the others: a fractional or `NaN`
+  `index`, or a `type` cut from the end of the header for a negative start
 - No `var` (Biome's `noVar` rule)
 - Tests: 2.1.0's vitest suite on `node:test`, plus a property test against
   content-type 2.1.0
