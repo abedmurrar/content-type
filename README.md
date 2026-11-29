@@ -1,18 +1,34 @@
 # content-type
 
-[![NPM version][npm-image]][npm-url]
-[![NPM downloads][downloads-image]][downloads-url]
-[![Build status][build-image]][build-url]
-[![Build coverage][coverage-image]][coverage-url]
-[![License][license-image]][license-url]
+[![CI][ci-image]][ci-url]
 
 Create and parse HTTP `Content-Type` header.
+
+## This fork
+
+This is [abedmurrar/content-type](https://github.com/abedmurrar/content-type),
+a fork of [jshttp/content-type](https://github.com/jshttp/content-type) used
+by [abedmurrar/express](https://github.com/abedmurrar/express). The `2.x`
+branch gives exactly the result content-type 2.1.0 gives, for every input,
+and throws the same errors (a property test checks it against the npm
+package), and differs only in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS (3.x is ESM-only;
+    this stays CommonJS)
+  * Node.js 22 or newer, and no dependencies
+  * tests on `node:test`, with 100% coverage, and a benchmark against 2.1.0
+
+`master` mirrors upstream.
+
+It is not published to npm: abedmurrar/express vendors it.
 
 ## Installation
 
 ```sh
 npm install content-type
 ```
+
+(That installs upstream's package. This fork isn't on npm; see "This fork".)
 
 ## API
 
@@ -55,17 +71,15 @@ Format an object into a `Content-Type` header. This will return a string of the 
 
 Throws a `TypeError` if the object contains an invalid type or parameter names.
 
+## Benchmark
+
+`npm run bench` compares this fork with content-type 2.1.0 on the same
+inputs (tinybench). CI runs it on every pull request and writes the table to
+the job summary.
+
 ## License
 
 [MIT](LICENSE)
 
-[npm-image]: https://img.shields.io/npm/v/content-type
-[npm-url]: https://npmjs.org/package/content-type
-[downloads-image]: https://img.shields.io/npm/dm/content-type
-[downloads-url]: https://npmjs.org/package/content-type
-[build-image]: https://img.shields.io/github/actions/workflow/status/jshttp/content-type/ci.yml?branch=master
-[build-url]: https://github.com/jshttp/content-type/actions/workflows/ci.yml?query=branch%3Amaster
-[coverage-image]: https://img.shields.io/codecov/c/gh/jshttp/content-type
-[coverage-url]: https://codecov.io/gh/jshttp/content-type
-[license-image]: http://img.shields.io/npm/l/content-type.svg?style=flat
-[license-url]: LICENSE
+[ci-image]: https://github.com/abedmurrar/content-type/actions/workflows/ci.yml/badge.svg?branch=2.x
+[ci-url]: https://github.com/abedmurrar/content-type/actions/workflows/ci.yml
