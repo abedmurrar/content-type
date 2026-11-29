@@ -152,13 +152,17 @@ const header = fc
   .tuple(mediaType, fc.array(fc.tuple(separator, param), { maxLength: 5 }), fc.constantFrom('', ';', ' ', ','))
   .map(([type, params, end]) => type + params.map(([sep, p]) => sep + p).join('') + end)
 
-// anything a caller could pass as options (except `start: -Infinity`, on
-// which 2.1.0 never returns: `-Infinity++` stays -Infinity, so skipValue
-// loops forever, and the fork does the same)
+// anything a caller could pass as options. The fork throws a TypeError on a
+// start that isn't a whole number from 0, where 2.1.0 never returned
+// (-Infinity) or gave wrong results, so those are tested apart below.
 const startValue = fc.oneof(
   { weight: 6, arbitrary: fc.nat(40) },
-  { weight: 1, arbitrary: fc.integer({ min: -3, max: -1 }) },
-  { weight: 1, arbitrary: fc.constantFrom(undefined, null, NaN, Infinity, 1.5, '2', '', true, 1n, [3]) }
+  { weight: 1, arbitrary: fc.constantFrom(undefined, null, Number.MAX_SAFE_INTEGER) }
+)
+const badStart = fc.oneof(
+  fc.integer({ max: -1 }),
+  fc.double({ noInteger: true }),
+  fc.constantFrom(-Infinity, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1, '2', '', true, false, 1n, [3], {})
 )
 const flag = fc.oneof(
   { weight: 6, arbitrary: fc.boolean() },
@@ -270,6 +274,17 @@ describe('property: the same result as content-type 2.1.0', function () {
     )
   })
 
+  it('parse: a start that is not a whole number from 0 throws a TypeError', function () {
+    check(
+      fc.property(header, badStart, flag, flag, (h, start, parameters, comma) => {
+        assert.throws(() => contentType.parse(h, { start, parameters, comma }), {
+          name: 'TypeError',
+          message: 'options.start must be a whole number from 0'
+        })
+      })
+    )
+  })
+
   it('parse: requests, responses and other values that are not strings', function () {
     check(fc.property(nonString, options, sameParse))
   })
@@ -309,9 +324,8 @@ describe('property: the same result as content-type 2.1.0', function () {
       ['text/html; a=b', { parameters: false }],
       ['text/html; a=b', { parameters: false, comma: true, start: 4 }],
       ['text/html; a=b', { start: 100 }],
-      ['text/html; a=b', { start: -5 }],
-      ['text/html; a=b', { start: NaN }],
-      ['text/html; a=b', { start: '3' }],
+      ['text/html; a=b', { start: 14 }],
+      ['text/html; a=b', { start: null }],
       ['TEXT/İK; A=İ'],
       ['\ud83d/\ude00; \ud83d=\ude00'],
       ['text/html\u0000; a=\u0000'],
