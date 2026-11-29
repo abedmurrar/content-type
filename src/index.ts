@@ -34,7 +34,8 @@ export interface ParseOptions {
    */
   comma?: boolean
   /**
-   * The index to start parsing from.
+   * The index to start parsing from: a whole number from 0 (a TypeError
+   * otherwise). Past the end of the header, the type is empty.
    *
    * @default 0
    */
@@ -125,7 +126,14 @@ function format(obj: Partial<ContentType>): string {
 function parse(header: string, options?: ParseOptions): ContentType {
   const stopChar = options?.comma === true ? COMMA : 65_536 // Sentinel for "no stop char".
   const len = header.length
-  let index = skipOWS(header, options?.start ?? 0, len)
+  const start = options?.start ?? 0
+  // 2.1.0 used any value here: -Infinity never returned (`index++` leaves it
+  // -Infinity), and negative, fractional, NaN and non-number starts gave
+  // wrong types and indexes such as 14.5 or NaN
+  if (!Number.isSafeInteger(start) || start < 0) {
+    throw new TypeError('options.start must be a whole number from 0')
+  }
+  let index = skipOWS(header, start, len)
 
   const valueStart = index
   index = skipValue(header, index, len, stopChar)

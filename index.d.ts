@@ -38,7 +38,8 @@ export interface ParseOptions {
    */
   comma?: boolean
   /**
-   * The index to start parsing from.
+   * The index to start parsing from: a whole number from 0 (a TypeError
+   * otherwise). Past the end of the header, the type is empty.
    *
    * @default 0
    */

@@ -7,6 +7,7 @@
 
 const { describe, it } = require('node:test')
 const assert = require('node:assert')
+const util = require('node:util')
 const { format, parse } = require('..')
 
 function plain(result) {
@@ -322,6 +323,28 @@ describe('parse(string)', function () {
       }
     })
   })
+
+  it('should give an empty type for a start past the end', function () {
+    assert.deepStrictEqual(plain(parse('text/html', { start: 9 })), { type: '', index: 9, parameters: {} })
+    assert.deepStrictEqual(plain(parse('text/html', { start: 100 })), { type: '', index: 100, parameters: {} })
+  })
+
+  it('should treat a null or missing start as 0', function () {
+    assert.strictEqual(parse('text/html', { start: null }).type, 'text/html')
+    assert.strictEqual(parse('text/html', { start: undefined }).type, 'text/html')
+    assert.strictEqual(parse('text/html', {}).type, 'text/html')
+  })
+
+  // 2.1.0 never returned on -Infinity, and gave wrong types and indexes for
+  // the others (14.5, NaN, a type taken from the end of the header)
+  for (const start of [-Infinity, Infinity, NaN, -1, -0.5, 1.5, Number.MAX_SAFE_INTEGER + 1, '3', true, 1n, [3], {}]) {
+    it(`should throw on start ${util.inspect(start)}`, function () {
+      assert.throws(() => parse('text/html; a=b', { start }), {
+        name: 'TypeError',
+        message: 'options.start must be a whole number from 0'
+      })
+    })
+  }
 
   it('should parse successive values in an Accept header', function () {
     const header = 'text/html, application/json;q=0.9, */*;q=0.8'
